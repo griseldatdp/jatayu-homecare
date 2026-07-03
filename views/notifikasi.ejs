@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Notifikasi Pasien</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<header class="header">
+  <div class="header-container">
+    <a href="/" class="brand-link">
+      <img src="/logo.png" alt="Logo UGM" class="logo">
+      <div class="header-text">
+        <h2>UNIVERSITAS GADJAH MADA</h2>
+        <p>RUMAH SAKIT AKADEMIK</p>
+      </div>
+    </a>
+
+    <nav class="navbar">
+  <div class="nav-left">
+    <a href="/">Beranda</a>
+    <a href="#kontak">Kontak</a>
+    <a href="/layanan">Layanan</a>
+    <a href="/daftar">Pendaftaran</a>
+  </div>
+
+  <div class="nav-right">
+    <% if (user) { %>
+
+      <a href="/notifikasi" class="notif-shortcut">
+        <i class="fa-regular fa-bell"></i>
+        <span class="notif-dot"></span>
+      </a>
+
+      <a href="/profil" class="profile-shortcut">
+        <% if (user.foto_profil) { %>
+          <img src="/uploads/<%= user.foto_profil %>" class="header-avatar-img">
+        <% } else { %>
+          <span class="header-avatar">
+            <%= (user.username || user.nama || 'U').charAt(0).toUpperCase() %>
+          </span>
+        <% } %>
+      </a>
+
+    <% } else { %>
+      <a href="/masuk">Masuk</a>
+    <% } %>
+  </div>
+</nav>
+
+  </div>
+</header>
+
+<section class="notification-section">
+  <div class="notification-container">
+
+    <div class="notification-header">
+      <div>
+        <span class="notification-badge">Pusat Notifikasi</span>
+        <h1>Notifikasi Layanan</h1>
+        <p>
+          Pantau perkembangan pendaftaran dan status layanan Jatayu Home Care RSA UGM.
+        </p>
+      </div>
+
+      <a href="/profil" class="profile-action-btn">
+        <i class="fa-solid fa-user"></i>
+        Kembali ke Profil
+      </a>
+    </div>
+
+    <% if (!notifikasi || notifikasi.length === 0) { %>
+      <div class="notification-empty">
+        <div class="notification-empty-icon">
+          <i class="fa-regular fa-bell"></i>
+        </div>
+        <h3>Belum ada notifikasi</h3>
+        <p>Notifikasi akan muncul setelah Anda mengirim pendaftaran layanan.</p>
+        <a href="/layanan" class="profile-action-btn">
+          <i class="fa-solid fa-list"></i>
+          Lihat Layanan
+        </a>
+      </div>
+    <% } else { %>
+
+      <div class="notification-list">
+        <% notifikasi.forEach(function(item) { %>
+          <% const statusClass = (item.status || 'Menunggu Verifikasi').toLowerCase().replace(/\s+/g, '-'); %>
+
+          <div class="notification-card">
+            <div class="notification-icon">
+              <%= item.icon %>
+            </div>
+
+            <div class="notification-content">
+              <div class="notification-top">
+                <div>
+                  <h3><%= item.judul %></h3>
+                  <p><%= item.pesan %></p>
+                </div>
+
+                <span class="status <%= statusClass %>">
+                  <%= item.status %>
+                </span>
+              </div>
+
+              <div class="notification-detail-grid">
+                <div class="notification-detail">
+                  <span>Layanan</span>
+                  <b><%= item.layanan %></b>
+                </div>
+
+                <div class="notification-detail">
+                  <span>Jadwal Kunjungan</span>
+                  <b><%= item.jadwal %></b>
+                </div>
+
+                <div class="notification-detail">
+                  <span>Waktu Pendaftaran</span>
+                  <b><%= item.dibuat_pada %></b>
+                </div>
+              </div>
+
+              <% if (item.status === 'Diterima') { %>
+                <div class="notification-note success">
+                  <i class="fa-solid fa-circle-check"></i>
+                  Petugas telah menyetujui pendaftaran. Silakan menunggu konfirmasi lanjutan terkait pelaksanaan layanan.
+                </div>
+              <% } else if (item.status === 'Ditolak') { %>
+                <div class="notification-note danger">
+                  <i class="fa-solid fa-circle-xmark"></i>
+                  Pendaftaran belum dapat diproses. Anda dapat menghubungi petugas untuk informasi lebih lanjut.
+                </div>
+              <% } else if (item.status === 'Selesai') { %>
+                <div class="notification-note info">
+                  <i class="fa-solid fa-flag-checkered"></i>
+                  Layanan telah selesai dilakukan. Terima kasih telah menggunakan layanan Jatayu Home Care.
+                </div>
+              <% } else { %>
+                <div class="notification-note warning">
+                  <i class="fa-solid fa-clock"></i>
+                  Pendaftaran sedang dalam proses pengecekan oleh petugas.
+                </div>
+              <% } %>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+    <% } %>
+
+  </div>
+</section>
+
+<a href="https://wa.me/628112839573" target="_blank" class="wa-floating">
+  <i class="fa-brands fa-whatsapp"></i>
+</a>
+
+<footer class="footer" id="kontak">
+  <div class="footer-left">
+    <h3>Ayo Terhubung dengan Kami</h3>
+
+    <div class="social-icons">
+      <a href="https://www.instagram.com/rsugm" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+      <a href="https://x.com/rsugm" target="_blank"><i class="fa-brands fa-x-twitter"></i></a>
+      <a href="https://www.facebook.com/rumahsakitakademikugm" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+      <a href="https://www.youtube.com/@RumahSakitAkademikUGM" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+      <a href="https://www.tiktok.com/@rsaugm" target="_blank"><i class="fa-brands fa-tiktok"></i></a>
+    </div>
+
+    <button type="button" class="website-btn" onclick="toggleWebsitePopup()">
+      <i class="fa-solid fa-globe"></i> Website RSA UGM
+    </button>
+  </div>
+
+  <div class="footer-right">
+    <img src="/logo.png" class="footer-logo" alt="Logo UGM">
+    <p><i class="fa-solid fa-hospital"></i> Rumah Sakit Akademik Universitas Gadjah Mada</p>
+    <p><i class="fa-solid fa-location-dot"></i> Jl. Kabupaten (Lingkar Utara), Kronggahan, Trihanggo, Gamping, Sleman, Yogyakarta 55291</p>
+    <p><i class="fa-solid fa-envelope"></i> rsa@ugm.ac.id</p>
+    <p><i class="fa-solid fa-phone"></i> 0811-2839-573</p>
+  </div>
+</footer>
+
+<script src="/script.js"></script>
+
+</body>
+</html>

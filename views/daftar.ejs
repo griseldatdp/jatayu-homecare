@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Pendaftaran Home Care</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-container">
+    <a href="/" class="brand-link">
+      <img src="/logo.png" alt="Logo UGM" class="logo">
+      <div class="header-text">
+        <h2>UNIVERSITAS GADJAH MADA</h2>
+        <p>RUMAH SAKIT AKADEMIK</p>
+      </div>
+    </a>
+
+    <nav class="navbar">
+      <div class="nav-left">
+        <a href="/">Beranda</a>
+        <a href="#kontak">Kontak</a>
+        <a href="/layanan">Layanan</a>
+        <a href="/daftar">Pendaftaran</a>
+      </div>
+
+      <div class="nav-right">
+        <% if (user) { %>
+          <a href="/notifikasi" class="notif-shortcut">
+            <i class="fa-regular fa-bell"></i>
+            <span class="notif-dot"></span>
+          </a>
+
+          <a href="/profil" class="profile-shortcut">
+            <% if (user.foto_profil) { %>
+              <img src="/uploads/<%= user.foto_profil %>" class="header-avatar-img">
+            <% } else { %>
+              <span class="header-avatar">
+                <%= (user.username || user.nama || 'U').charAt(0).toUpperCase() %>
+              </span>
+            <% } %>
+          </a>
+        <% } else { %>
+          <a href="/masuk">Masuk</a>
+        <% } %>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<section class="form-section">
+
+<div class="form-card daftar-card">
+
+<h1>Form Pendaftaran Home Care</h1>
+
+<% const pasienLogin = typeof pasien !== 'undefined' ? pasien : {}; %>
+<% const listLayanan = typeof layananList !== 'undefined' ? layananList : []; %>
+<% const layananDipilih = typeof layanan !== 'undefined' ? layanan : ''; %>
+<% const layananDipilihObj = listLayanan.find(l => l.nama === layananDipilih) || {}; %>
+
+<form method="POST" action="/daftar" enctype="multipart/form-data" id="formDaftar">
+
+<!-- IDENTITAS -->
+<div class="form-block">
+<h3>1. Data Identitas Pasien</h3>
+
+<div class="form-grid">
+
+<div>
+<label>NIK *</label>
+<input type="text" name="nik" required>
+</div>
+
+<div>
+<label>Nama Lengkap *</label>
+<input type="text" name="nama" value="<%= pasienLogin.nama || '' %>" required>
+</div>
+
+<div>
+<label>Tempat Lahir *</label>
+<input type="text" name="tempat_lahir" required>
+</div>
+
+<div>
+<label>Tanggal Lahir *</label>
+<input type="date" name="tanggal_lahir" required>
+</div>
+
+<div>
+<label>Jenis Kelamin *</label>
+<select name="jk" required>
+<option value="">Pilih</option>
+<option>Laki-laki</option>
+<option>Perempuan</option>
+</select>
+</div>
+
+<div>
+<label>No HP *</label>
+<input type="text" name="hp" value="<%= pasienLogin.hp || '' %>" required>
+</div>
+
+<div class="full">
+<label>Email *</label>
+<input type="email" name="email" value="<%= pasienLogin.email || '' %>" required>
+</div>
+
+<div class="full">
+<label>Alamat *</label>
+<textarea name="alamat" id="alamatPasien" required></textarea>
+</div>
+
+<div class="full address-detail-panel">
+  <div class="address-detail-header">
+    <h4>Detail Alamat Pasien</h4>
+    <p>Lengkapi detail alamat agar petugas lebih mudah melakukan kunjungan.</p>
+  </div>
+
+  <div class="address-detail-grid two">
+    <div>
+      <label>Provinsi *</label>
+      <input type="text" name="provinsi" id="provinsiPasien" required>
+    </div>
+
+    <div>
+      <label>Kabupaten *</label>
+      <input type="text" name="kabupaten" id="kabupatenPasien" required>
+    </div>
+  </div>
+
+  <div class="address-detail-grid three">
+    <div>
+      <label>Kecamatan *</label>
+      <input type="text" name="kecamatan" id="kecamatanPasien" required>
+    </div>
+
+    <div>
+      <label>Kelurahan *</label>
+      <input type="text" name="kelurahan" id="kelurahanPasien" required>
+    </div>
+
+    <div>
+      <label>Kode Pos</label>
+      <input type="text" name="kode_pos" id="kodePosPasien">
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<!-- PJ -->
+<div class="form-block">
+<h3>2. Penanggung Jawab</h3>
+
+<div class="form-grid">
+
+<div>
+<label>Nama PJ *</label>
+<input type="text" name="pj_nama" required>
+</div>
+
+<div>
+<label>Hubungan *</label>
+<input type="text" name="pj_hubungan" required>
+</div>
+
+<div>
+<label>No HP PJ *</label>
+<input type="text" name="pj_kontak" required>
+</div>
+
+<div class="full">
+<label class="check-label">
+  <input type="checkbox" id="sameAddress">
+  <span>Sama dengan alamat pasien</span>
+</label>
+</div>
+
+<div class="full">
+<label>Alamat PJ *</label>
+<textarea name="pj_alamat" id="alamatPJ" required></textarea>
+</div>
+
+</div>
+</div>
+
+<!-- ADMIN -->
+<div class="form-block">
+<h3>3. Pelayanan</h3>
+
+<div class="form-grid">
+
+<div class="full">
+  <label>Jenis Layanan *</label>
+
+  <input
+    type="hidden"
+    name="jenis_layanan"
+    id="jenisLayananValue"
+    value="<%= layananDipilih || '' %>"
+  >
+
+  <div class="service-picker">
+    <div class="service-search-wrap">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input
+        type="text"
+        id="serviceSearch"
+        class="service-search-input"
+        placeholder="Cari layanan home care..."
+        value="<%= layananDipilih || '' %>"
+        autocomplete="off"
+      >
+    </div>
+
+    <div id="selectedServiceBox" class="selected-service-box <%= layananDipilih ? 'show' : '' %>">
+      <div class="selected-service-content">
+        <span>Layanan dipilih:</span>
+        <b id="selectedServiceText"><%= layananDipilih || '' %></b>
+        <small id="selectedServiceMeta">
+          <%= layananDipilihObj.kategori ? layananDipilihObj.kategori + ' • ' : '' %><%= layananDipilihObj.harga || '' %>
+        </small>
+        <p id="selectedServiceDesc"><%= layananDipilihObj.deskripsi || '' %></p>
+      </div>
+      <button type="button" id="clearServiceBtn">×</button>
+    </div>
+
+    <div class="service-options" id="serviceOptions">
+      <% listLayanan.forEach(l => { %>
+        <button
+          type="button"
+          class="service-option <%= layananDipilih === l.nama ? 'active' : '' %>"
+          data-nama="<%= l.nama %>"
+          data-kategori="<%= l.kategori %>"
+          data-harga="<%= l.harga || '' %>"
+          data-deskripsi="<%= l.deskripsi || '' %>"
+        >
+          <div class="service-option-top">
+            <span class="service-option-badge"><%= l.kategori %></span>
+            <small><%= l.harga || '-' %></small>
+          </div>
+          <strong><%= l.nama %></strong>
+          <p><%= l.deskripsi || 'Keterangan layanan belum tersedia.' %></p>
+        </button>
+      <% }) %>
+    </div>
+
+    <p class="service-picker-help">
+      Ketik nama layanan atau pilih salah satu layanan yang tersedia.
+    </p>
+  </div>
+</div>
+
+<div class="full">
+<label>Keluhan *</label>
+<textarea name="keluhan" required></textarea>
+</div>
+
+<div>
+<label>Jadwal *</label>
+<input type="datetime-local" name="jadwal" required>
+</div>
+
+<div>
+<label>Upload Dokumen Pendukung</label>
+<input type="file" name="dokumen_pendukung">
+<small class="form-help">Opsional, dapat berupa hasil pemeriksaan, surat rujukan, atau dokumen medis lainnya.</small>
+</div>
+
+</div>
+</div>
+
+<!-- MEDIS -->
+<div class="form-block">
+<h3>4. Data Medis Dasar</h3>
+
+<div class="form-grid">
+
+<div class="full">
+<label>Riwayat Penyakit</label>
+<textarea name="riwayat"></textarea>
+</div>
+
+<div>
+<label>Alergi</label>
+<input type="text" name="alergi">
+</div>
+
+<div>
+<label>Golongan Darah</label>
+<select name="golongan_darah">
+<option value="">Pilih</option>
+<option>A</option>
+<option>B</option>
+<option>AB</option>
+<option>O</option>
+<option>Tidak Tahu</option>
+</select>
+</div>
+
+<div class="full">
+<label>Kondisi Pasien</label>
+<textarea name="kondisi"></textarea>
+</div>
+
+</div>
+</div>
+
+<!-- LOKASI DIHAPUS SESUAI REVISI: detail alamat sudah digabung di bawah alamat pasien -->
+<input type="hidden" name="lokasi" value="">
+<input type="hidden" name="patokan" value="">
+
+<!-- CONSENT -->
+<div class="form-block">
+<h3>Persetujuan</h3>
+
+<label class="consent-box">
+  <input type="checkbox" name="persetujuan_data" required>
+  <span>Saya menyetujui penggunaan data untuk pelayanan kesehatan sesuai kebijakan privasi *</span>
+</label>
+
+</div>
+
+<button type="submit" class="btn-submit">Kirim</button>
+
+</form>
+</div>
+</section>
+
+<script>
+const sameAddress = document.getElementById('sameAddress');
+const alamatPJ = document.getElementById('alamatPJ');
+
+function getAlamatGabungan() {
+  const alamat = document.getElementById('alamatPasien')?.value || '';
+  const provinsi = document.getElementById('provinsiPasien')?.value || '';
+  const kabupaten = document.getElementById('kabupatenPasien')?.value || '';
+  const kecamatan = document.getElementById('kecamatanPasien')?.value || '';
+  const kelurahan = document.getElementById('kelurahanPasien')?.value || '';
+  const kodePos = document.getElementById('kodePosPasien')?.value || '';
+
+  return [
+    alamat,
+    kelurahan,
+    kecamatan,
+    kabupaten,
+    provinsi,
+    kodePos ? 'Kode Pos ' + kodePos : ''
+  ].filter(Boolean).join(', ');
+}
+
+if (sameAddress && alamatPJ) {
+  sameAddress.addEventListener('change', function () {
+    alamatPJ.value = this.checked ? getAlamatGabungan() : '';
+  });
+
+  ['alamatPasien', 'provinsiPasien', 'kabupatenPasien', 'kecamatanPasien', 'kelurahanPasien', 'kodePosPasien'].forEach(function(id) {
+    const input = document.getElementById(id);
+    if (input) {
+      input.addEventListener('input', function() {
+        if (sameAddress.checked) {
+          alamatPJ.value = getAlamatGabungan();
+        }
+      });
+    }
+  });
+}
+
+/* ================= SEARCHABLE SERVICE PICKER ================= */
+const formDaftar = document.getElementById('formDaftar');
+const serviceSearch = document.getElementById('serviceSearch');
+const jenisLayananValue = document.getElementById('jenisLayananValue');
+const serviceOptions = document.querySelectorAll('.service-option');
+const selectedServiceBox = document.getElementById('selectedServiceBox');
+const selectedServiceText = document.getElementById('selectedServiceText');
+const selectedServiceMeta = document.getElementById('selectedServiceMeta');
+const selectedServiceDesc = document.getElementById('selectedServiceDesc');
+const clearServiceBtn = document.getElementById('clearServiceBtn');
+
+function setSelectedService(nama, kategori, harga, deskripsi) {
+  jenisLayananValue.value = nama;
+  serviceSearch.value = nama;
+  selectedServiceText.textContent = nama;
+
+  if (selectedServiceMeta) {
+    selectedServiceMeta.textContent = [kategori, harga].filter(Boolean).join(' • ');
+  }
+
+  if (selectedServiceDesc) {
+    selectedServiceDesc.textContent = deskripsi || 'Keterangan layanan belum tersedia.';
+  }
+
+  selectedServiceBox.classList.add('show');
+
+  serviceOptions.forEach(function(btn) {
+    btn.classList.toggle('active', btn.dataset.nama === nama);
+    btn.style.display = 'flex';
+  });
+}
+
+function clearSelectedService() {
+  jenisLayananValue.value = '';
+  serviceSearch.value = '';
+  selectedServiceText.textContent = '';
+  if (selectedServiceMeta) selectedServiceMeta.textContent = '';
+  if (selectedServiceDesc) selectedServiceDesc.textContent = '';
+  selectedServiceBox.classList.remove('show');
+
+  serviceOptions.forEach(function(btn) {
+    btn.classList.remove('active');
+    btn.style.display = 'flex';
+  });
+
+  serviceSearch.focus();
+}
+
+function filterServiceOptions() {
+  const keyword = serviceSearch.value.toLowerCase().trim();
+
+  serviceOptions.forEach(function(btn) {
+    const nama = (btn.dataset.nama || '').toLowerCase();
+    const kategori = (btn.dataset.kategori || '').toLowerCase();
+    const harga = (btn.dataset.harga || '').toLowerCase();
+    const deskripsi = (btn.dataset.deskripsi || '').toLowerCase();
+    const cocok = nama.includes(keyword) || kategori.includes(keyword) || harga.includes(keyword) || deskripsi.includes(keyword);
+
+    btn.style.display = cocok ? 'flex' : 'none';
+  });
+}
+
+if (serviceSearch) {
+  serviceSearch.addEventListener('input', function() {
+    jenisLayananValue.value = '';
+    selectedServiceBox.classList.remove('show');
+
+    serviceOptions.forEach(function(btn) {
+      btn.classList.remove('active');
+    });
+
+    filterServiceOptions();
+  });
+}
+
+serviceOptions.forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    setSelectedService(
+      this.dataset.nama,
+      this.dataset.kategori,
+      this.dataset.harga,
+      this.dataset.deskripsi
+    );
+  });
+});
+
+if (clearServiceBtn) {
+  clearServiceBtn.addEventListener('click', clearSelectedService);
+}
+
+if (formDaftar) {
+  formDaftar.addEventListener('submit', function(e) {
+    if (!jenisLayananValue.value) {
+      e.preventDefault();
+      alert('Silakan pilih jenis layanan terlebih dahulu.');
+      serviceSearch.focus();
+    }
+  });
+}
+</script>
+
+<a href="https://wa.me/628112839573" target="_blank" class="wa-floating">
+  <i class="fa-brands fa-whatsapp"></i>
+</a>
+
+</body>
+</html>

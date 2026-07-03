@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Pendaftaran</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<header class="header">
+  <div class="header-container">
+    <a href="/" class="brand-link">
+      <img src="/logo.png" alt="Logo UGM" class="logo">
+      <div class="header-text">
+        <h2>UNIVERSITAS GADJAH MADA</h2>
+        <p>RUMAH SAKIT AKADEMIK</p>
+      </div>
+    </a>
+
+    <nav class="navbar">
+      <a href="/admin">Dashboard</a>
+      <a href="/admin/log-aktivitas" class="nav-log">
+        <i class="fa-solid fa-clock-rotate-left"></i> Audit Trail
+      </a>
+      <a href="/logout">Logout</a>
+    </nav>
+  </div>
+</header>
+
+<section class="admin-section">
+  <div class="admin-card">
+
+    <div class="admin-title">
+      <h1>Manajemen Pendaftaran Pasien Home Care</h1>
+      <p class="subtitle">
+        Kelola, verifikasi, dan pantau status pendaftaran pasien secara terintegrasi.
+      </p>
+
+      <% if (petugas) { %>
+        <span class="admin-login">
+          Login sebagai: <b><%= petugas.nama %></b> (<%= petugas.kode_petugas %>)
+        </span>
+      <% } %>
+    </div>
+
+    <%
+      const statsData = typeof stats !== 'undefined' ? stats : {};
+      const total = statsData.total || 0;
+      const menunggu = statsData.menunggu || 0;
+      const diterima = statsData.diterima || 0;
+      const ditolak = statsData.ditolak || 0;
+      const selesai = statsData.selesai || 0;
+
+      const statistikGrafik = typeof statistikHarian !== 'undefined' ? statistikHarian : {};
+      const periodeAktif = typeof periode !== 'undefined' ? periode : 'hari';
+      const searchAktif = typeof search !== 'undefined' ? search : '';
+      const limitAktif = typeof limit !== 'undefined' ? limit : 25;
+      const currentPageAktif = typeof currentPage !== 'undefined' ? currentPage : 1;
+      const totalPagesAktif = typeof totalPages !== 'undefined' ? totalPages : 1;
+      const totalDataAktif = typeof totalData !== 'undefined' ? totalData : 0;
+      const daftarPetugasView = typeof daftarPetugasHomeCare !== 'undefined' ? daftarPetugasHomeCare : [];
+
+      const periodeLabel = {
+        hari: 'Hari Ini',
+        minggu: '7 Hari Terakhir',
+        bulan: 'Bulan Ini',
+        tahun: 'Tahun Ini',
+        semua: 'Semua Data'
+      };
+    %>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span>Total</span>
+        <h2><%= total %></h2>
+      </div>
+
+      <div class="stat-card yellow">
+        <span>Menunggu</span>
+        <h2><%= menunggu %></h2>
+      </div>
+
+      <div class="stat-card green">
+        <span>Diterima</span>
+        <h2><%= diterima %></h2>
+      </div>
+
+      <div class="stat-card red">
+        <span>Ditolak</span>
+        <h2><%= ditolak %></h2>
+      </div>
+
+      <div class="stat-card blue">
+        <span>Selesai</span>
+        <h2><%= selesai %></h2>
+      </div>
+    </div>
+
+    <div class="analytics-panel">
+      <div class="analytics-header">
+        <div>
+          <h3>Analisis Pendaftaran</h3>
+          <p>Grafik jumlah pendaftar berdasarkan status. Periode aktif: <b><%= periodeLabel[periodeAktif] || 'Hari Ini' %></b>.</p>
+        </div>
+
+        <form action="/admin" method="GET" class="periode-form">
+          <input type="hidden" name="search" value="<%= searchAktif %>">
+          <input type="hidden" name="limit" value="<%= limitAktif %>">
+
+          <select name="periode" onchange="this.form.submit()">
+            <option value="hari" <%= periodeAktif === 'hari' ? 'selected' : '' %>>Per Hari</option>
+            <option value="minggu" <%= periodeAktif === 'minggu' ? 'selected' : '' %>>Per Minggu</option>
+            <option value="bulan" <%= periodeAktif === 'bulan' ? 'selected' : '' %>>Per Bulan</option>
+            <option value="tahun" <%= periodeAktif === 'tahun' ? 'selected' : '' %>>Per Tahun</option>
+          </select>
+        </form>
+      </div>
+
+      <div class="chart-box">
+        <canvas id="statusChart"></canvas>
+      </div>
+    </div>
+
+    <div class="admin-toolbar">
+      <div>
+        <h3>Daftar Pendaftaran</h3>
+        <p>Kelola status, data pasien, dan dokumen pendukung yang masuk.</p>
+      </div>
+
+      <div class="toolbar-actions">
+        <form action="/admin/export-excel" method="GET" class="export-form">
+          <select name="periode">
+            <option value="semua">Semua Data</option>
+            <option value="hari">Hari Ini</option>
+            <option value="minggu">7 Hari Terakhir</option>
+            <option value="bulan">Bulan Ini</option>
+            <option value="tahun">Tahun Ini</option>
+          </select>
+
+          <button type="submit" class="toolbar-btn">
+            <i class="fa-regular fa-file-excel"></i> Excel
+          </button>
+        </form>
+
+        <form action="/admin/export-pdf" method="GET" class="export-form">
+          <select name="periode">
+            <option value="semua">Semua Data</option>
+            <option value="hari">Hari Ini</option>
+            <option value="minggu">7 Hari Terakhir</option>
+            <option value="bulan">Bulan Ini</option>
+            <option value="tahun">Tahun Ini</option>
+          </select>
+
+          <button type="submit" class="toolbar-btn secondary">
+            <span class="pdf-icon">PDF</span> PDF
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <form action="/admin" method="GET" class="admin-search-panel">
+      <input type="hidden" name="periode" value="<%= periodeAktif %>">
+
+      <div class="admin-search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input
+          type="text"
+          name="search"
+          value="<%= searchAktif %>"
+          placeholder="Cari nama pasien, NIK, no HP, atau layanan..."
+        >
+      </div>
+
+      <div class="admin-limit-box">
+        <label>Tampilkan</label>
+        <select name="limit" onchange="this.form.submit()">
+          <option value="25" <%= Number(limitAktif) === 25 ? 'selected' : '' %>>25</option>
+          <option value="50" <%= Number(limitAktif) === 50 ? 'selected' : '' %>>50</option>
+          <option value="100" <%= Number(limitAktif) === 100 ? 'selected' : '' %>>100</option>
+        </select>
+        <span>data</span>
+      </div>
+
+      <button type="submit" class="toolbar-btn">
+        Cari
+      </button>
+
+      <% if (searchAktif) { %>
+        <a href="/admin?periode=<%= periodeAktif %>&limit=<%= limitAktif %>" class="toolbar-btn secondary reset-search-btn">
+          Reset
+        </a>
+      <% } %>
+    </form>
+
+    <div class="table-summary">
+      Menampilkan <b><%= pendaftaran ? pendaftaran.length : 0 %></b> dari <b><%= totalDataAktif %></b> data pendaftaran.
+      <% if (searchAktif) { %>
+        Hasil pencarian untuk: <b><%= searchAktif %></b>.
+      <% } %>
+    </div>
+
+    <% if (!pendaftaran || pendaftaran.length === 0) { %>
+      <div class="empty-data">
+        <%= searchAktif ? 'Data pendaftaran tidak ditemukan berdasarkan kata kunci pencarian.' : 'Belum ada data pendaftaran.' %>
+      </div>
+    <% } else { %>
+
+      <div class="table-wrapper">
+        <table class="admin-table">
+          <colgroup>
+            <col style="width:3%">
+            <col style="width:10%">
+            <col style="width:10%">
+            <col style="width:10%">
+            <col style="width:9%">
+            <col style="width:10%">
+            <col style="width:7%">
+            <col style="width:6%">
+            <col style="width:24%">
+          </colgroup>
+
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Pasien</th>
+              <th>NIK</th>
+              <th>No HP</th>
+              <th>Layanan</th>
+              <th>Alamat</th>
+              <th>Dokumen</th>
+              <th>Detail</th>
+              <th>Tindakan</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <% pendaftaran.forEach(function(item, index) { %>
+              <% 
+                const statusText = item.status || 'Menunggu Verifikasi';
+                const statusClass = statusText.toLowerCase().replace(/\s+/g, '-');
+
+                const alamatLengkap = [
+                  item.alamat,
+                  item.kelurahan,
+                  item.kecamatan,
+                  item.kabupaten,
+                  item.provinsi,
+                  item.kode_pos
+                ].filter(Boolean).join(', ');
+              %>
+
+              <tr>
+                <td><%= ((currentPageAktif - 1) * limitAktif) + index + 1 %></td>
+
+                <td>
+                  <b><%= item.nama || '-' %></b><br>
+                  <small><%= item.jk || '-' %> | <%= item.tanggal_lahir || '-' %></small>
+                </td>
+
+                <td><%= item.nik || '-' %></td>
+
+                <td><%= item.hp || '-' %></td>
+
+                <td><%= item.jenis_layanan || '-' %></td>
+
+                <td>
+                  <small><%= alamatLengkap || '-' %></small>
+                </td>
+
+                <td>
+                  <% if (item.dokumen_pendukung) { %>
+                    <a href="<%= item.dokumen_pendukung %>" target="_blank" class="doc-link">
+                      Lihat Dokumen
+                    </a>
+                  <% } else { %>
+                    -
+                  <% } %>
+                </td>
+
+                <td>
+                  <button type="button" class="detail-btn" onclick="openDetail('detail-<%= item.id %>')">
+                    Detail
+                  </button>
+
+                  <div class="detail-modal" id="detail-<%= item.id %>">
+                    <div class="detail-modal-card">
+                      <button type="button" class="detail-close" onclick="closeDetail('detail-<%= item.id %>')">×</button>
+
+                      <h2>Detail Pendaftaran</h2>
+                      <p class="detail-subtitle">Informasi lengkap data pendaftaran pasien Home Care.</p>
+
+                      <div class="detail-grid">
+
+                        <div class="detail-box">
+  <h4>Data Identitas Pasien</h4>
+
+  <div class="detail-field">
+    <b>NIK/Nomor Identitas *</b>
+    <span><%= item.nik || '-' %></span>
+  </div>
+
+  <div class="detail-field">
+    <b>Nama Lengkap *</b>
+    <span><%= item.nama || '-' %></span>
+  </div>
+
+  <div class="detail-field">
+    <b>Tempat, Tanggal Lahir *</b>
+    <span><%= item.tempat_lahir || '-' %>, <%= item.tanggal_lahir || '-' %></span>
+  </div>
+
+  <div class="detail-field">
+    <b>Jenis Kelamin *</b>
+    <span><%= item.jk || '-' %></span>
+  </div>
+
+  <div class="detail-field">
+    <b>Nomor HP Pasien *</b>
+    <span><%= item.hp || '-' %></span>
+  </div>
+
+  <div class="detail-field">
+    <b>Email *</b>
+    <span><%= item.email || '-' %></span>
+  </div>
+
+  <div class="detail-address-block">
+    <div class="detail-field full">
+      <b>Alamat Lengkap *</b>
+      <span><%= item.alamat || '-' %></span>
+    </div>
+
+    <div class="detail-address-grid two">
+      <div class="detail-field">
+        <b>Provinsi *</b>
+        <span><%= item.provinsi || '-' %></span>
+      </div>
+
+      <div class="detail-field">
+        <b>Kabupaten *</b>
+        <span><%= item.kabupaten || '-' %></span>
+      </div>
+    </div>
+
+    <div class="detail-address-grid three">
+      <div class="detail-field">
+        <b>Kecamatan *</b>
+        <span><%= item.kecamatan || '-' %></span>
+      </div>
+
+      <div class="detail-field">
+        <b>Kelurahan *</b>
+        <span><%= item.kelurahan || '-' %></span>
+      </div>
+
+      <div class="detail-field">
+        <b>Kode Pos</b>
+        <span><%= item.kode_pos || '-' %></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+                        <div class="detail-box">
+                          <h4>Data Penanggung Jawab/Keluarga</h4>
+                          <p><b>Nama Penanggung Jawab *</b><br><%= item.pj_nama || '-' %></p>
+                          <p><b>Hubungan dengan Pasien *</b><br><%= item.pj_hubungan || '-' %></p>
+                          <p><b>Nomor HP Penanggung Jawab *</b><br><%= item.pj_kontak || '-' %></p>
+                          <p><b>Alamat Penanggung Jawab *</b><br><%= item.pj_alamat || '-' %></p>
+                        </div>
+
+                        <div class="detail-box">
+                          <h4>Data Administrasi Pelayanan</h4>
+                          <p><b>Jenis Layanan Home Care *</b><br><%= item.jenis_layanan || '-' %></p>
+                          <p><b>Keluhan Awal *</b><br><%= item.keluhan || '-' %></p>
+                          <p><b>Jadwal Kunjungan yang Diinginkan *</b><br><%= item.jadwal || '-' %></p>
+                          <p><b>Petugas yang Ditugaskan</b><br><%= item.petugas_ditugaskan || '-' %></p>
+                          <p><b>Dokumen Pendukung</b><br>
+                            <% if (item.dokumen_pendukung) { %>
+                              <a href="<%= item.dokumen_pendukung %>" target="_blank">Lihat Dokumen</a>
+                            <% } else { %>
+                              -
+                            <% } %>
+                          </p>
+                        </div>
+
+                        <div class="detail-box">
+                          <h4>Data Medis Dasar</h4>
+                          <p><b>Riwayat Penyakit</b><br><%= item.riwayat || '-' %></p>
+                          <p><b>Alergi</b><br><%= item.alergi || '-' %></p>
+                          <p><b>Golongan Darah</b><br><%= item.golongan_darah || '-' %></p>
+                          <p><b>Kondisi Pasien</b><br><%= item.kondisi || '-' %></p>
+                        </div>
+
+                        <div class="detail-box">
+                          <h4>Persetujuan dan Keamanan Data</h4>
+                          <p><b>Persetujuan Penggunaan Data *</b><br><%= item.persetujuan_data || '-' %></p>
+                          <p><b>Status Pendaftaran</b><br><%= statusText === 'Menunggu Verifikasi' ? 'Menunggu' : statusText %></p>
+                          <p><b>Dibuat Pada</b><br><%= item.dibuat_pada || '-' %></p>
+                        </div>
+
+                      </div>
+                    </div>
+                  </div>
+                </td>
+
+                <td class="action-assign-cell">
+  <form action="/admin/update-status/<%= item.id %>" method="POST" class="action-assign-form">
+
+    <div class="action-assign-row">
+      <select name="status" class="action-status-select <%= statusClass %>">
+        <option value="Menunggu Verifikasi" <%= statusText === 'Menunggu Verifikasi' || statusText === 'Menunggu' ? 'selected' : '' %>>
+          Menunggu
+        </option>
+
+        <option value="Diterima" <%= statusText === 'Diterima' ? 'selected' : '' %>>
+          Diterima
+        </option>
+
+        <option value="Ditolak" <%= statusText === 'Ditolak' ? 'selected' : '' %>>
+          Ditolak
+        </option>
+
+        <option value="Selesai" <%= statusText === 'Selesai' ? 'selected' : '' %>>
+          Selesai
+        </option>
+      </select>
+
+      <select name="petugas_ditugaskan" class="action-staff-select">
+        <option value="">Pilih petugas</option>
+
+        <% if (typeof daftarPetugasHomeCare !== 'undefined') { %>
+          <% daftarPetugasHomeCare.forEach(function(p) { %>
+            <% const petugasValue = p.nama + ' - ' + p.peran; %>
+
+            <option value="<%= petugasValue %>" <%= item.petugas_ditugaskan === petugasValue ? 'selected' : '' %>>
+              <%= petugasValue %>
+            </option>
+          <% }) %>
+        <% } %>
+      </select>
+
+      <button type="submit" class="action-save-btn" title="Simpan perubahan">
+        <i class="fa-solid fa-check"></i>
+      </button>
+    </div>
+
+    <button
+      type="submit"
+      formaction="/admin/delete/<%= item.id %>"
+      formmethod="POST"
+      class="action-delete-btn"
+      onclick="return confirm('Yakin ingin menghapus data ini?')"
+    >
+      Hapus
+    </button>
+
+  </form>
+</td>
+
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+
+      <% if (totalPagesAktif > 1) { %>
+        <div class="pagination-admin">
+          <% if (currentPageAktif > 1) { %>
+            <a href="/admin?periode=<%= periodeAktif %>&search=<%= encodeURIComponent(searchAktif) %>&limit=<%= limitAktif %>&page=<%= currentPageAktif - 1 %>">
+              Sebelumnya
+            </a>
+          <% } else { %>
+            <span class="disabled">Sebelumnya</span>
+          <% } %>
+
+          <span class="page-info">
+            Halaman <b><%= currentPageAktif %></b> dari <b><%= totalPagesAktif %></b>
+          </span>
+
+          <% if (currentPageAktif < totalPagesAktif) { %>
+            <a href="/admin?periode=<%= periodeAktif %>&search=<%= encodeURIComponent(searchAktif) %>&limit=<%= limitAktif %>&page=<%= currentPageAktif + 1 %>">
+              Selanjutnya
+            </a>
+          <% } else { %>
+            <span class="disabled">Selanjutnya</span>
+          <% } %>
+        </div>
+      <% } %>
+
+    <% } %>
+
+  </div>
+</section>
+
+<script type="application/json" id="statistikData">
+  <%- JSON.stringify(statistikGrafik || {}) %>
+</script>
+
+<script>
+  const statistikElement = document.getElementById('statistikData');
+  const statistikHarian = JSON.parse(statistikElement.textContent || '{}');
+
+  const labels = Object.keys(statistikHarian);
+
+  const menungguData = labels.map(tanggal => statistikHarian[tanggal].menunggu || 0);
+  const diterimaData = labels.map(tanggal => statistikHarian[tanggal].diterima || 0);
+  const ditolakData = labels.map(tanggal => statistikHarian[tanggal].ditolak || 0);
+  const selesaiData = labels.map(tanggal => statistikHarian[tanggal].selesai || 0);
+
+  const ctx = document.getElementById('statusChart');
+
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Menunggu',
+            data: menungguData,
+            backgroundColor: '#F4C430'
+          },
+          {
+            label: 'Diterima',
+            data: diterimaData,
+            backgroundColor: '#2E7D32'
+          },
+          {
+            label: 'Ditolak',
+            data: ditolakData,
+            backgroundColor: '#C62828'
+          },
+          {
+            label: 'Selesai',
+            data: selesaiData,
+            backgroundColor: '#1565C0'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom'
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              precision: 0
+            }
+          }
+        }
+      }
+    });
+  }
+
+  function openDetail(id) {
+    const modal = document.getElementById(id);
+    if (modal) modal.classList.add('show');
+  }
+
+  function closeDetail(id) {
+    const modal = document.getElementById(id);
+    if (modal) modal.classList.remove('show');
+  }
+</script>
+
+</body>
+</html>

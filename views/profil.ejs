@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Profil Pasien</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<header class="header">
+  <div class="header-container">
+    <a href="/" class="brand-link">
+      <img src="/logo.png" alt="Logo UGM" class="logo">
+      <div class="header-text">
+        <h2>UNIVERSITAS GADJAH MADA</h2>
+        <p>RUMAH SAKIT AKADEMIK</p>
+      </div>
+    </a>
+
+    <nav class="navbar">
+      <div class="nav-left">
+        <a href="/">Beranda</a>
+        <a href="#kontak">Kontak</a>
+        <a href="/layanan">Layanan</a>
+        <a href="/daftar">Pendaftaran</a>
+      </div>
+
+      <div class="nav-right">
+        <% if (user) { %>
+          <a href="/notifikasi" class="notif-shortcut">
+            <i class="fa-regular fa-bell"></i>
+            <span class="notif-dot"></span>
+          </a>
+
+          <a href="/profil" class="profile-shortcut">
+            <% if (user.foto_profil) { %>
+              <img src="/uploads/<%= user.foto_profil %>" class="header-avatar-img" alt="Foto profil">
+            <% } else { %>
+              <span class="header-avatar">
+                <%= (user.username || user.nama || 'U').charAt(0).toUpperCase() %>
+              </span>
+            <% } %>
+          </a>
+        <% } else { %>
+          <a href="/masuk">Masuk</a>
+        <% } %>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<section class="profile-section">
+  <div class="profile-container">
+
+    <div class="profile-hero-card">
+      <div class="profile-left">
+
+        <div class="profile-photo-wrap">
+          <% if (pasien && pasien.foto_profil) { %>
+            <img src="/uploads/<%= pasien.foto_profil %>" alt="Foto Profil" class="profile-photo">
+          <% } else { %>
+            <div class="profile-photo initial">
+              <%= (pasien.username || pasien.nama || 'U').charAt(0).toUpperCase() %>
+            </div>
+          <% } %>
+        </div>
+
+        <div>
+          <h1><%= pasien.nama || '-' %></h1>
+          <p>@<%= pasien.username || '-' %></p>
+          <span class="profile-status">
+            <i class="fa-solid fa-shield-halved"></i>
+            Akun pasien aktif
+          </span>
+        </div>
+      </div>
+
+      <div class="profile-actions">
+        <a href="/notifikasi" class="profile-action-btn">
+          <i class="fa-solid fa-bell"></i>
+          Notifikasi
+        </a>
+
+        <a href="/keluar-pasien" class="profile-action-btn danger">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          Sign Out
+        </a>
+      </div>
+    </div>
+
+    <div class="profile-grid">
+
+      <div class="profile-card">
+        <h3>Informasi Profil</h3>
+
+        <div class="profile-info-row">
+          <span>Nama Lengkap</span>
+          <b><%= pasien.nama || '-' %></b>
+        </div>
+
+        <div class="profile-info-row">
+          <span>Username</span>
+          <b><%= pasien.username || '-' %></b>
+        </div>
+
+        <div class="profile-info-row">
+          <span>Email</span>
+          <b><%= pasien.email || '-' %></b>
+        </div>
+
+        <div class="profile-info-row">
+          <span>No HP</span>
+          <b><%= pasien.hp || '-' %></b>
+        </div>
+
+        <div class="profile-info-row">
+          <span>Bergabung Sejak</span>
+          <b><%= pasien.dibuat_pada || '-' %></b>
+        </div>
+      </div>
+
+      <div class="profile-card upload-profile-card">
+        <h3>Upload Foto Profil</h3>
+        <p class="profile-help">
+          Unggah foto profil pasien dalam format JPG, JPEG, atau PNG.
+        </p>
+
+        <form action="/profil/upload-foto" method="POST" enctype="multipart/form-data" class="upload-profile-form">
+          <div class="upload-clean-box">
+            <div class="upload-clean-icon">
+              <i class="fa-regular fa-image"></i>
+            </div>
+
+            <div class="upload-clean-info">
+              <h4>Ganti Foto Profil</h4>
+              <p id="fileName">Belum ada file dipilih</p>
+            </div>
+
+            <label for="fileInput" class="upload-clean-btn">
+              <i class="fa-solid fa-upload"></i>
+              Pilih Foto
+            </label>
+
+            <input
+              type="file"
+              id="fileInput"
+              name="foto_profil"
+              accept=".jpg,.jpeg,.png"
+              required
+            >
+          </div>
+
+          <button type="submit" class="btn-submit btn-upload">
+            <%= pasien && pasien.foto_profil ? 'Simpan Perubahan Foto' : 'Simpan Foto' %>
+          </button>
+        </form>
+      </div>
+
+      <div class="profile-card security-card">
+        <h3>Keamanan Data</h3>
+        <p>
+          Data pasien digunakan untuk kebutuhan pelayanan Jatayu Home Care RSA UGM.
+          Informasi yang diberikan akan dijaga kerahasiaannya dan hanya digunakan
+          untuk proses administrasi serta pelayanan kesehatan.
+        </p>
+
+        <div class="security-list">
+          <span><i class="fa-solid fa-lock"></i> Data akun tersimpan di sistem</span>
+          <span><i class="fa-solid fa-user-shield"></i> Akses profil memerlukan login</span>
+          <span><i class="fa-solid fa-file-shield"></i> Persetujuan data diperlukan saat pendaftaran</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="profile-card history-card">
+      <div class="history-header">
+        <div>
+          <h3>Riwayat Pendaftaran</h3>
+          <p>Daftar layanan Home Care yang pernah diajukan oleh pasien.</p>
+        </div>
+
+        <a href="/daftar" class="profile-action-btn">
+          <i class="fa-solid fa-plus"></i>
+          Daftar Lagi
+        </a>
+      </div>
+
+      <% if (!riwayat || riwayat.length === 0) { %>
+        <div class="empty-data">
+          Belum ada riwayat pendaftaran.
+        </div>
+      <% } else { %>
+        <div class="profile-table-wrapper">
+          <table class="profile-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Layanan</th>
+                <th>Jadwal</th>
+                <th>Status</th>
+                <th>Dibuat Pada</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <% riwayat.forEach(function(item, index) { %>
+                <% const statusText = item.status || 'Menunggu Verifikasi'; %>
+                <% const statusClass = statusText.toLowerCase().replace(/\s+/g, '-'); %>
+
+                <tr>
+                  <td><%= index + 1 %></td>
+                  <td><%= item.jenis_layanan || '-' %></td>
+                  <td><%= item.jadwal || '-' %></td>
+                  <td>
+                    <span class="status <%= statusClass %>">
+                      <%= statusText %>
+                    </span>
+                  </td>
+                  <td><%= item.dibuat_pada || '-' %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+
+  </div>
+</section>
+
+<a href="https://wa.me/628112839573" target="_blank" class="wa-floating">
+  <i class="fa-brands fa-whatsapp"></i>
+</a>
+
+<footer class="footer" id="kontak">
+  <div class="footer-left">
+    <h3>Ayo Terhubung dengan Kami</h3>
+
+    <div class="social-icons">
+      <a href="https://www.instagram.com/rsugm" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+      <a href="https://x.com/rsugm" target="_blank"><i class="fa-brands fa-x-twitter"></i></a>
+      <a href="https://www.facebook.com/rumahsakitakademikugm" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+      <a href="https://www.youtube.com/@RumahSakitAkademikUGM" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+      <a href="https://www.tiktok.com/@rsaugm" target="_blank"><i class="fa-brands fa-tiktok"></i></a>
+    </div>
+
+    <button type="button" class="website-btn" onclick="toggleWebsitePopup()">
+      <i class="fa-solid fa-globe"></i> Website RSA UGM
+    </button>
+  </div>
+
+  <div class="footer-right">
+    <img src="/logo.png" class="footer-logo" alt="Logo UGM">
+    <p><i class="fa-solid fa-hospital"></i> Rumah Sakit Akademik Universitas Gadjah Mada</p>
+    <p><i class="fa-solid fa-location-dot"></i> Jl. Kabupaten (Lingkar Utara), Kronggahan, Trihanggo, Gamping, Sleman, Yogyakarta 55291</p>
+    <p><i class="fa-solid fa-envelope"></i> rsa@ugm.ac.id</p>
+    <p><i class="fa-solid fa-phone"></i> 0811-2839-573</p>
+  </div>
+</footer>
+
+<script>
+const fileInput = document.getElementById('fileInput');
+const fileName = document.getElementById('fileName');
+
+if (fileInput && fileName) {
+  fileInput.addEventListener('change', function () {
+    fileName.textContent = this.files.length > 0
+      ? this.files[0].name
+      : 'Belum ada file dipilih';
+  });
+}
+</script>
+
+<script src="/script.js"></script>
+
+</body>
+</html>

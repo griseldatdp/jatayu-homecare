@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Daftar Akun Pasien</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-container">
+    <a href="/" class="brand-link">
+      <img src="/logo.png" alt="Logo UGM" class="logo">
+      <div class="header-text">
+        <h2>UNIVERSITAS GADJAH MADA</h2>
+        <p>RUMAH SAKIT AKADEMIK</p>
+      </div>
+    </a>
+
+    <nav class="navbar">
+      <a href="/">Beranda</a>
+      <a href="/layanan">Layanan</a>
+      <a href="/masuk?next=<%= encodeURIComponent(next || '/daftar') %>">Masuk</a>
+    </nav>
+  </div>
+</header>
+
+<section class="form-section">
+  <div class="form-card" style="max-width: 520px;">
+    <h1>Buat Akun Pasien</h1>
+    <p style="text-align:center; color:#555;">
+      Daftar akun untuk melanjutkan pendaftaran layanan Jatayu Home Care.
+    </p>
+
+    <% if (error) { %>
+      <p style="color:#c62828; text-align:center; font-weight:600;">
+        <%= error %>
+      </p>
+    <% } %>
+
+    <form action="/daftar-akun" method="POST">
+      <input type="hidden" name="next" value="<%= next || '/daftar' %>">
+
+      <label>Nama Lengkap</label>
+      <input type="text" name="nama" placeholder="Nama sesuai identitas" required>
+
+      <label>Email</label>
+      <input type="email" name="email" placeholder="contoh@email.com" required>
+
+      <label>No HP Aktif</label>
+      <input type="text" name="hp" placeholder="08xxxxxxxxxx" required>
+
+      <label>Username</label>
+      <input type="text" name="username" placeholder="Buat username" required>
+
+      <label>Password</label>
+      <input type="password" name="password" placeholder="Buat password" required>
+
+      <label>Konfirmasi Password</label>
+      <input type="password" name="konfirmasi_password" placeholder="Ulangi password" required>
+
+      <button type="submit" class="btn-submit">
+        Buat Akun
+      </button>
+    </form>
+
+    <p style="text-align:center; margin-top:18px;">
+      Sudah punya akun?
+      <a href="/masuk?next=<%= encodeURIComponent(next || '/daftar') %>">
+        Masuk di sini
+      </a>
+    </p>
+  </div>
+</section>
+
+</body>
+</html>

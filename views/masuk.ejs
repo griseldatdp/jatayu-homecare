@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Masuk Pasien</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-container">
+    <a href="/" class="brand-link">
+      <img src="/logo.png" alt="Logo UGM" class="logo">
+      <div class="header-text">
+        <h2>UNIVERSITAS GADJAH MADA</h2>
+        <p>RUMAH SAKIT AKADEMIK</p>
+      </div>
+    </a>
+
+    <nav class="navbar">
+      <a href="/">Beranda</a>
+      <a href="/layanan">Layanan</a>
+      <a href="/daftar-akun?next=<%= encodeURIComponent(next || '/daftar') %>">Daftar Akun</a>
+    </nav>
+  </div>
+</header>
+
+<section class="form-section">
+  <div class="form-card" style="max-width: 460px;">
+    <h1>Masuk Pasien</h1>
+    <p style="text-align:center; color:#555;">
+      Masuk terlebih dahulu untuk melanjutkan pendaftaran layanan Home Care.
+    </p>
+
+    <% if (error) { %>
+      <p style="color:#c62828; text-align:center; font-weight:600;">
+        <%= error %>
+      </p>
+    <% } %>
+
+    <form action="/masuk" method="POST">
+      <input type="hidden" name="next" value="<%= next || '/daftar' %>">
+
+      <label>Username / Email / No HP</label>
+      <input
+        type="text"
+        name="identifier"
+        placeholder="Masukkan username, email, atau no HP"
+        required
+      >
+
+      <label>Password</label>
+      <input
+        type="password"
+        name="password"
+        placeholder="Masukkan password"
+        required
+      >
+
+      <button type="submit" class="btn-submit">
+        Masuk
+      </button>
+    </form>
+
+    <p style="text-align:center; margin-top:18px;">
+      Belum punya akun?
+      <a href="/daftar-akun?next=<%= encodeURIComponent(next || '/daftar') %>">
+        Buat akun pasien
+      </a>
+    </p>
+
+    <p style="text-align:center;">
+      <a href="/lupa-password?next=<%= encodeURIComponent(next || '/daftar') %>">
+        Lupa password?
+      </a>
+    </p>
+  </div>
+</section>
+
+</body>
+</html>
